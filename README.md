@@ -1,6 +1,6 @@
 # ING Germany (FinTS) for Securo
 
-A read-only [Securo](https://github.com/securo-finance/securo) plugin (Securo 0.20.0 or later) for ING Germany, over FinTS:
+A read-only [Securo](https://github.com/securo-finance/securo) plugin (Securo 0.23.0 or later) for ING Germany, over FinTS:
 
 - **Girokonto** with its booked and **pending** (vorgemerkte) entries, and the balance the ING app shows: booked plus pending.
 - **Extra-Konten** with their balance and entries.
@@ -31,17 +31,15 @@ Every program that uses FinTS must be registered with the Deutsche Kreditwirtsch
 1. In Securo, open **Plugins → Catalog**, find **ING Germany (FinTS)**, review the network access it asks for, and install it.
 2. Create a connection with your login, PIN and product registration number.
 3. Optionally enter the IBANs to sync, separated by commas; empty means every account ING lists. Depots are read only if they are in that list (or the list is empty).
-4. On Securo 0.21.0 or older, turn **Import pending transactions** off in the connection's settings (see [Pending entries](#pending-entries)). The balance still includes them.
-5. Run the first sync and compare balances, a few entries and the depot positions with the ING app.
+4. Run the first sync and compare balances, a few entries and the depot positions with the ING app.
 
 ### Settings
 
-| Setting               | Default |                                                                                                                                                                                 |
-| --------------------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| IBANs to sync         | all     | Complete IBANs, comma-separated. An IBAN ING doesn't list fails the sync.                                                                                                       |
-| Days of history       | 85      | 1 to 89. FinTS reaches back about 90 days; later syncs start where Securo asks.                                                                                                 |
-| Read depot positions  | yes     | `no` leaves the holdings Securo has untouched.                                                                                                                                  |
-| Purpose text in notes | no      | `yes` on a Securo that takes notes from plugins ([securo#1833](https://github.com/securo-finance/securo/pull/1833)); with `no` the purpose follows the name in the description. |
+| Setting              | Default |                                                                                 |
+| -------------------- | ------- | ------------------------------------------------------------------------------- |
+| IBANs to sync        | all     | Complete IBANs, comma-separated. An IBAN ING doesn't list fails the sync.       |
+| Days of history      | 85      | 1 to 89. FinTS reaches back about 90 days; later syncs start where Securo asks. |
+| Read depot positions | yes     | `no` leaves the holdings Securo has untouched.                                  |
 
 ## Names and notes
 
@@ -51,9 +49,9 @@ Every program that uses FinTS must be registered with the Deutsche Kreditwirtsch
 | Payee       | the same name, without a card terminal's order reference or a payment provider's prefix, so one merchant is one payee | `AMZN MKTP DE*AB12CD34E` → `AMZN MKTP DE`, `PAYPAL *NEWS ONLINE` → `NEWS ONLINE`                                          |
 | Notes       | ING's whole purpose text, only whitespace collapsed                                                                   | the PayPal merchant, an order number, `Miete`                                                                             |
 
-The description is what you read in the list; the notes hold everything else ING sends, so a search for an order number or a reference finds the entry, and Securo's rules can match on it. An entry ING lists without a name (a securities trade, the closing of a statement) is described by its own words, for example `Kauf <security> (<ISIN>)`. With **Purpose text in notes** set to `no`, the purpose follows the name in the description instead.
+The description is what you read in the list; the notes hold everything else ING sends, so a search for an order number or a reference finds the entry, and Securo's rules can match on it. An entry ING lists without a name (a securities trade, the closing of a statement) is described by its own words, for example `Kauf <security> (<ISIN>)`.
 
-On a Securo with [securo#1834](https://github.com/securo-finance/securo/pull/1834), entries already imported take a later release's names and notes on their next sync, unless you edited them.
+Entries already imported take a later release's names and notes on their next sync, unless you edited them ([securo#1834](https://github.com/securo-finance/securo/pull/1834), in Securo 0.23.0).
 
 ## Pending entries
 
@@ -70,7 +68,7 @@ Most card payments take the left path: their row simply turns booked, and what y
 
 ING's booked entry carries a different date and text than its pending form, and no reference to it. So the plugin remembers each sync's pending entries, and when a booking has the same amount and merchant as exactly one of them (booked on or within ten days after the purchase), it gets that entry's ID. The row keeps the pending entry's text and date, the day of the purchase. When that isn't certain (two equal purchases at one shop), the booking comes in as a new row, and the pending row has to be removed once ING stops listing it.
 
-Securo removes such a row only for a plugin that declares a **complete feed**: every sync returns every booked entry of the window and every current pending one, which this plugin does. Securo 0.21.0 and older can't take that declaration ([securo#1728](https://github.com/securo-finance/securo/pull/1728) adds it, and [securo#1772](https://github.com/securo-finance/securo/pull/1772) removes the row on the next sync rather than after a week; both are merged and wait for a release). This plugin declares it in the release that requires that Securo. Until then, keep **Import pending transactions** off: rows of cancelled or unmatched pending entries would stay. The balance still includes pending amounts, as the ING app does, so it won't equal the sum of the listed entries.
+Securo removes such a row only for a plugin that declares a **complete feed**: every sync returns every booked entry of the window and every current pending one, which this plugin does and declares in its manifest ([securo#1728](https://github.com/securo-finance/securo/pull/1728)); a vanished pending row goes on the next sync ([securo#1772](https://github.com/securo-finance/securo/pull/1772)). The balance still includes pending amounts, as the ING app does, so it won't equal the sum of the listed entries.
 
 ## What it doesn't do
 

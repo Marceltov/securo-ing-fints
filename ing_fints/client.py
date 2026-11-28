@@ -114,7 +114,9 @@ def _translated(codes: _ResponseCodes) -> Iterator[None]:
     except NeedsAuth, RateLimited, BankSyncError:
         raise
     except FinTSClientPINError:
-        raise NeedsAuth("ING refused the login; check the login and PIN (or ING may want a new approval)") from None
+        # python-fints reports every 9xxx answer to a dialog's start as a wrong PIN, also a refusal during ING's
+        # maintenance: the codes tell them apart.
+        raise NeedsAuth(f"ING refused the login{codes.errors()}; check the login and PIN (or ING may want a new approval)") from None
     except FinTSClientTemporaryAuthError:
         raise NeedsAuth("ING has locked FinTS access for now (3938); contact ING before trying again") from None
     except FinTSSCARequiredError:

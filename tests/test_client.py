@@ -186,6 +186,18 @@ def test_unknown_failure_names_the_codes_only():
     assert str(raised.value) == "the FinTS sync failed (RuntimeError; FinTS codes 9050); nothing was changed"
 
 
+def test_refused_login_names_the_codes_only():
+    class Refusing(FakeClient):
+        def __enter__(self):
+            _log_bank_answer("9942")
+            raise FinTSClientPINError(SECRET_TEXT)
+
+    FakeClient.answers = {}
+    with pytest.raises(NeedsAuth) as raised, IngSession("login", "pin", "product", None, factory=Refusing) as s:
+        s.accounts()
+    assert str(raised.value).startswith("ING refused the login; FinTS codes 9942; check the login and PIN")
+
+
 def test_tan_at_start_closes_the_dialog():
     exited = []
     FakeClient.answers = {"init": tan()}
