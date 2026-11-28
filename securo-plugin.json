@@ -5,13 +5,13 @@
     "de": "ING Deutschland (FinTS)"
   },
   "description": {
-    "en": "Read-only ING Germany sync over FinTS: Girokonto with pending entries, Extra-Konten and Direkt-Depot positions with their buy-in, with readable payees and descriptions.",
-    "de": "Lesender ING-Abruf über FinTS: Girokonto mit vorgemerkten Umsätzen, Extra-Konten und Direkt-Depot-Positionen mit Einstandskurs, mit lesbaren Empfängern und Verwendungszwecken."
+    "en": "Read-only ING Germany sync over FinTS: Girokonto with pending entries, Extra-Konten and Direkt-Depot positions with their buy-in; entries named as the ING app lists them, the purpose text in the notes.",
+    "de": "Lesender ING-Abruf über FinTS: Girokonto mit vorgemerkten Umsätzen, Extra-Konten und Direkt-Depot-Positionen mit Einstandskurs; Umsätze benannt wie in der ING-App, der Verwendungszweck in den Notizen."
   },
-  "version": "0.2.0",
+  "version": "0.3.0",
   "repository": "https://github.com/marceltov/securo-ing-fints",
   "license": "MIT",
-  "min_securo_version": "0.20.0",
+  "min_securo_version": "0.23.0",
   "workspaces": ["personal"],
   "runtime": {
     "entrypoint": "ing_fints.plugin:plugin",
@@ -88,18 +88,11 @@
               "de": "Depotpositionen lesen: ja oder nein (Standard ja)"
             },
             "required": false
-          },
-          {
-            "key": "notes",
-            "label": {
-              "en": "Purpose text in notes: yes or no (default no; needs a Securo that takes notes from plugins)",
-              "de": "Verwendungszweck in Notizen: ja oder nein (Standard nein; braucht ein Securo, das Notizen von Plugins übernimmt)"
-            },
-            "required": false
           }
         ],
         "sync_minutes": 360,
-        "provides": ["accounts", "transactions", "holdings"]
+        "provides": ["accounts", "transactions", "holdings"],
+        "complete_feed": true
       }
     ]
   }

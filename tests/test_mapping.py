@@ -86,12 +86,6 @@ def test_rows_carry_the_cleaned_text():
     assert row["notes"].startswith("NR XXXX 1234 MUSTERSTADT")
 
 
-def test_without_notes_the_purpose_follows_the_description():
-    row = transaction_rows([entry()], [], SALT, "acc", TODAY, notes=False)[0]
-    assert "notes" not in row
-    assert row["description"].startswith("BAECKEREI MUSTERMANN · NR XXXX 1234 MUSTERSTADT")
-
-
 def test_row_without_payee_leaves_the_field_out():
     row = transaction_rows([entry(applicant_name="   ", purpose="Abschluss")], [], SALT, "acc", TODAY)[0]
     assert "payee" not in row
